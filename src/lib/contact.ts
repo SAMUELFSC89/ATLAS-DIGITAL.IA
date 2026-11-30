@@ -3,6 +3,10 @@ export const CONTACT_WHATSAPP_URL = `https://wa.me/${ATLAS_WHATSAPP}?text=${enco
   'Olá! Enviei o formulário no site da Atlas Digital e gostaria de conversar sobre um site para minha empresa.',
 )}`;
 
+export const DIRECT_WHATSAPP_URL = `https://wa.me/${ATLAS_WHATSAPP}?text=${encodeURIComponent(
+  'Olá! Gostaria de um orçamento para o site da minha empresa.\nEmpresa e cidade: \nO que preciso no site: ',
+)}`;
+
 export const CONTACT_CAMPAIGN_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'] as const;
 export type ContactCampaign = Partial<Record<typeof CONTACT_CAMPAIGN_KEYS[number], string>>;
 
