@@ -2,9 +2,18 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, Globe, LoaderCircle, MessageCircle, Search } from 'lucide-react';
 import AtlasLogo from './AtlasLogo';
 import LegalModals from './LegalModals';
-import { CONTACT_CAMPAIGN_KEYS, CONTACT_WHATSAPP_URL, normalizeBrazilianWhatsApp } from '../lib/contact';
+import { CONTACT_CAMPAIGN_KEYS, CONTACT_WHATSAPP_URL, DIRECT_WHATSAPP_URL, normalizeBrazilianWhatsApp } from '../lib/contact';
 
 import AtlasSiteBackdrop from './AtlasSiteBackdrop';
+
+function trackWhatsAppClick() {
+  const tracking = window as Window & {
+    dataLayer?: Array<{ event: string }>;
+    gtag?: (...args: unknown[]) => void;
+  };
+  (tracking.dataLayer ??= []).push({ event: 'whatsapp_click' });
+  tracking.gtag?.('event', 'conversion', { send_to: 'AW-18520752630/6fr4CPC4xLgdEPaDsf9E' });
+}
 
 const inputClass = 'w-full rounded-xl border border-[#344052] bg-[#0d1520] px-4 py-3 text-base text-white placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e2b755]';
 
@@ -21,7 +30,10 @@ export default function ContactPage() {
   useEffect(() => {
     if (!saved) return;
     whatsappLink.current?.focus();
-    const navigation = window.setTimeout(() => window.location.assign(CONTACT_WHATSAPP_URL), 650);
+    const navigation = window.setTimeout(() => {
+      trackWhatsAppClick();
+      window.location.assign(CONTACT_WHATSAPP_URL);
+    }, 650);
     return () => window.clearTimeout(navigation);
   }, [saved]);
 
@@ -99,6 +111,16 @@ export default function ContactPage() {
           <p className="mt-4 max-w-lg text-base leading-relaxed text-slate-300 sm:text-lg">
             Quer criar seu primeiro site ou melhorar o que já tem? Conte o que sua empresa precisa e converse com a Atlas pelo WhatsApp.
           </p>
+          <a
+            href={DIRECT_WHATSAPP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={trackWhatsAppClick}
+            className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#e2b755] px-5 py-3 font-bold text-[#111827] hover:bg-[#f2cd78] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e2b755]"
+          >
+            <MessageCircle aria-hidden="true" className="size-5" />
+            Falar no WhatsApp
+          </a>
           <ul className="mt-7 hidden flex-wrap gap-x-5 gap-y-3 border-t border-white/10 pt-5 text-sm text-slate-300 sm:flex">
             <li className="inline-flex items-center gap-2"><Globe aria-hidden="true" className="size-4 text-[#e2b755]" /> Criação de sites</li>
             <li className="inline-flex items-center gap-2"><Search aria-hidden="true" className="size-4 text-[#e2b755]" /> Presença no Google</li>
@@ -112,14 +134,14 @@ export default function ContactPage() {
               <CheckCircle2 aria-hidden="true" className="mb-4 size-9 text-[#e2b755]" />
               <h2 id="contact-title" className="font-display text-2xl font-bold">Contato recebido</h2>
               <p className="mt-2 text-sm leading-relaxed text-slate-300" role="status">Abrindo o WhatsApp da Atlas com uma mensagem pronta para você enviar.</p>
-              <a ref={whatsappLink} href={CONTACT_WHATSAPP_URL} className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#e2b755] px-4 font-bold text-[#111827] hover:bg-[#f2cd78]">
+              <a ref={whatsappLink} href={CONTACT_WHATSAPP_URL} onClick={trackWhatsAppClick} className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#e2b755] px-4 font-bold text-[#111827] hover:bg-[#f2cd78]">
                 Abrir WhatsApp <ArrowRight aria-hidden="true" className="size-4" />
               </a>
             </div>
           ) : (
             <>
               <h2 id="contact-title" className="font-display text-2xl font-bold">Solicite um orçamento</h2>
-              <p className="mt-2 text-sm leading-relaxed text-slate-300">Preencha seus dados para continuar no WhatsApp.</p>
+              <p className="mt-2 text-sm leading-relaxed text-slate-300">Se preferir, envie seus dados e abra o WhatsApp em seguida.</p>
               <form className="mt-6 space-y-4" onSubmit={submit}>
                 <div>
                   <label htmlFor="contact-name" className="mb-1.5 block text-sm font-medium">Nome</label>
