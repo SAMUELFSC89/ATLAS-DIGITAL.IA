@@ -33,7 +33,7 @@ async function sendLeadNotification(contact: {
   const to = (process.env.ATLAS_CONTACT_OWNER_EMAIL || 'samuelfsc89@gmail.com').trim().toLowerCase();
   if (!apiKey || !from || !to) return false;
 
-  const rows: Array<[string, string]> = [
+  const rows = ([
     ['Empresa', contact.companyName || contact.name],
     ['Ramo', contact.segment],
     ['WhatsApp', '+' + contact.whatsapp],
@@ -44,7 +44,7 @@ async function sendLeadNotification(contact: {
     ['UTM source', contact.campaign.utm_source || ''],
     ['UTM campaign', contact.campaign.utm_campaign || ''],
     ['UTM medium', contact.campaign.utm_medium || ''],
-  ].filter(([, value]) => Boolean(value));
+  ] as Array<[string, string]>).filter(([, value]) => Boolean(value));
 
   const html = `<div style="font-family:Arial,sans-serif;color:#172033;max-width:640px">
     <h2>Novo lead recebido — Atlas Digital</h2>
