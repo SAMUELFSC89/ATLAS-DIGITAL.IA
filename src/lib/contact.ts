@@ -22,7 +22,7 @@ export interface SiteContact {
   website?: string;
   source?: 'homepage_modal' | 'contact_page';
   whatsappClickedAt?: string;
-  emailNotificationStatus?: 'sent' | 'failed';
+  emailNotificationStatus?: 'sent' | 'failed' | 'not_configured';
   emailNotificationSentAt?: string;
 }
 
