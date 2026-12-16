@@ -64,16 +64,24 @@ export default function SiteContacts() {
           <ul className="max-h-96 divide-y divide-slate-800 overflow-auto">
             {contacts.map(contact => (
               <li key={contact.id} className="space-y-1 py-3 break-words">
-                <p className="font-semibold text-white">{contact.name}</p>
+                <p className="font-semibold text-white">{contact.companyName || contact.name}</p>
+                {contact.segment && <p className="text-xs text-slate-300">Ramo: {contact.segment}</p>}
+                {contact.website && <p className="text-xs text-slate-300 break-all">Site: {contact.website}</p>}
                 <div className="flex flex-wrap gap-x-4 gap-y-1">
-                  <a className="hover:underline" href={`mailto:${contact.email}`}>{contact.email}</a>
+                  {contact.email && <a className="hover:underline" href={`mailto:${contact.email}`}>{contact.email}</a>}
                   <a className="hover:underline" href={`https://wa.me/${contact.whatsapp}`} target="_blank" rel="noreferrer">+{contact.whatsapp}</a>
                 </div>
                 <p className="text-xs text-slate-400">
                   {dateFormat.format(new Date(contact.createdAt))}
+                  {contact.source === 'homepage_modal' ? ' · Formulário da página inicial' : ' · Página de contato'}
                   {contact.campaign.utm_source && ` · ${contact.campaign.utm_source}`}
                   {contact.campaign.utm_campaign && ` · ${contact.campaign.utm_campaign}`}
                 </p>
+                <p className={`text-xs ${contact.whatsappClickedAt ? 'text-emerald-400' : 'text-amber-300'}`}>
+                  {contact.whatsappClickedAt ? 'Clicou para abrir o WhatsApp' : 'Sem clique registrado no WhatsApp — acompanhar'}
+                </p>
+                {contact.emailNotificationStatus === 'failed' && <p className="text-xs text-red-300">Aviso por e-mail falhou; confira a configuração do Resend.</p>}
+                {contact.emailNotificationStatus === 'not_configured' && <p className="text-xs text-amber-300">Lead salvo, mas o aviso por e-mail ainda não está configurado no servidor.</p>}
               </li>
             ))}
           </ul>

@@ -17,6 +17,13 @@ export interface SiteContact {
   whatsapp: string;
   createdAt: string;
   campaign: ContactCampaign;
+  companyName?: string;
+  segment?: string;
+  website?: string;
+  source?: 'homepage_modal' | 'contact_page';
+  whatsappClickedAt?: string;
+  emailNotificationStatus?: 'sent' | 'failed' | 'not_configured';
+  emailNotificationSentAt?: string;
 }
 
 export function normalizeBrazilianWhatsApp(value: string): string {
