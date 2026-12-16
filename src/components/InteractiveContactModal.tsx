@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Check, ArrowRight, MessageCircle, AlertCircle, Building2, CheckCircle2, Star } from 'lucide-react';
+import { CONTACT_CAMPAIGN_KEYS, normalizeBrazilianWhatsApp } from '../lib/contact';
 
 interface InteractiveContactModalProps {
   isOpen: boolean;
@@ -22,6 +23,7 @@ export default function InteractiveContactModal({ isOpen, onClose, prefilledSubj
   const [error, setError] = useState<string>('');
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [success, setSuccess] = useState<boolean>(false);
+  const [savedLeadId, setSavedLeadId] = useState<string | null>(null);
 
   // Reset state when modal is opened/closed
   useEffect(() => {
@@ -29,6 +31,7 @@ export default function InteractiveContactModal({ isOpen, onClose, prefilledSubj
       setStep(1);
       setError('');
       setSuccess(false);
+      setSavedLeadId(null);
       setSegment(segmentExamples.find(example => example === prefilledSubject) ?? '');
     }
   }, [isOpen, prefilledSubject]);
@@ -51,38 +54,53 @@ export default function InteractiveContactModal({ isOpen, onClose, prefilledSubj
     setStep(prev => Math.max(prev - 1, 1));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!phone.trim()) {
-      setError('Por favor, preencha seu WhatsApp de contato.');
+    if (!phone.trim() || !normalizeBrazilianWhatsApp(phone)) {
+      setError('Informe um WhatsApp válido com DDD.');
+      return;
+    }
+    if (!segment.trim() || !companyName.trim()) {
+      setError('Preencha o ramo e o nome da empresa.');
       return;
     }
 
     setSubmitting(true);
     setError('');
 
-    // Simulate submission and save to localStorage
-    setTimeout(() => {
-      const newLead = {
-        id: 'lead_' + Date.now(),
-        segment: segment.trim(),
-        companyName,
-        phone,
-        website: website || 'Não possui',
-        date: new Date().toISOString()
-      };
-
-      try {
-        const existingLeads = JSON.parse(localStorage.getItem('atlas_digital_leads') || '[]');
-        existingLeads.push(newLead);
-        localStorage.setItem('atlas_digital_leads', JSON.stringify(existingLeads));
-      } catch (err) {
-        console.error('Failed to save lead', err);
+    try {
+      const id = crypto.randomUUID();
+      const search = new URLSearchParams(window.location.search);
+      const campaign = Object.fromEntries(CONTACT_CAMPAIGN_KEYS.flatMap(key => {
+        const value = search.get(key);
+        return value ? [[key, value.slice(0, 200)]] : [];
+      }));
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id,
+          source: 'homepage_modal',
+          name: companyName.trim(),
+          companyName: companyName.trim(),
+          segment: segment.trim(),
+          whatsapp: phone.trim(),
+          website: website.trim(),
+          campaign,
+        }),
+        signal: AbortSignal.timeout(15000),
+      });
+      const result = await response.json();
+      if (!response.ok || result?.ok !== true) {
+        throw new Error(result?.error || 'Não foi possível salvar seu contato. Tente novamente.');
       }
-
-      setSubmitting(false);
+      setSavedLeadId(id);
       setSuccess(true);
-    }, 1200);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Não foi possível salvar seu contato. Tente novamente.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   // WhatsApp redirection url
@@ -98,6 +116,16 @@ export default function InteractiveContactModal({ isOpen, onClose, prefilledSubj
     ].join('\n');
 
     return `https://wa.me/5551994578544?text=${encodeURIComponent(message)}`;
+  };
+
+  const markWhatsAppClick = () => {
+    if (!savedLeadId) return;
+    void fetch('/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'whatsapp-click', id: savedLeadId }),
+      keepalive: true,
+    }).catch(() => undefined);
   };
 
   return (
@@ -174,6 +202,7 @@ export default function InteractiveContactModal({ isOpen, onClose, prefilledSubj
                     href={getWhatsAppURL()}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={markWhatsAppClick}
                     className="w-full bg-green-600 hover:bg-green-500 text-white font-bold py-3 px-6 rounded-xl flex items-center justify-center gap-2 transition-all hover:scale-105 shadow-lg shadow-green-950/30"
                   >
                     <MessageCircle className="w-4 h-4 fill-white" />
