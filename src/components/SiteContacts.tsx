@@ -80,7 +80,8 @@ export default function SiteContacts() {
                 <p className={`text-xs ${contact.whatsappClickedAt ? 'text-emerald-400' : 'text-amber-300'}`}>
                   {contact.whatsappClickedAt ? 'Clicou para abrir o WhatsApp' : 'Sem clique registrado no WhatsApp — acompanhar'}
                 </p>
-                {contact.emailNotificationStatus === 'failed' && <p className="text-xs text-red-300">Aviso por e-mail não enviado; confira a configuração do Resend.</p>}
+                {contact.emailNotificationStatus === 'failed' && <p className="text-xs text-red-300">Aviso por e-mail falhou; confira a configuração do Resend.</p>}
+                {contact.emailNotificationStatus === 'not_configured' && <p className="text-xs text-amber-300">Lead salvo, mas o aviso por e-mail ainda não está configurado no servidor.</p>}
               </li>
             ))}
           </ul>
