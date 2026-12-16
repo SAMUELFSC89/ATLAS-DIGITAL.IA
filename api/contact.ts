@@ -106,12 +106,11 @@ export default async function handler(req: Request, res: Response) {
   const body = req.body;
   const action = text(body?.action);
   const id = text(body?.id);
-  const collection = getFirestoreAdmin().collection('siteContacts');
-
   // The browser sends this lightweight event when the visitor clicks the WhatsApp link.
   if (action === 'whatsapp-click') {
     if (!isContactId(id)) return res.status(400).json({ error: 'Contato inválido.' });
     try {
+      const collection = getFirestoreAdmin().collection('siteContacts');
       const ref = collection.doc(id);
       const snapshot = await ref.get();
       if (!snapshot.exists) return res.status(404).json({ error: 'Contato não encontrado.' });
@@ -167,6 +166,7 @@ export default async function handler(req: Request, res: Response) {
   };
 
   try {
+    const collection = getFirestoreAdmin().collection('siteContacts');
     const contact = collection.doc(id);
     let shouldNotify = true;
     try {
@@ -185,9 +185,10 @@ export default async function handler(req: Request, res: Response) {
     if (shouldNotify) {
       try {
         emailSent = await sendLeadNotification({ id, ...record });
-        if (emailSent) {
-          await contact.set({ emailNotificationStatus: 'sent', emailNotificationSentAt: new Date().toISOString() }, { merge: true });
-        }
+        await contact.set({
+          emailNotificationStatus: emailSent ? 'sent' : 'not_configured',
+          ...(emailSent ? { emailNotificationSentAt: new Date().toISOString() } : {}),
+        }, { merge: true });
       } catch {
         await contact.set({ emailNotificationStatus: 'failed', emailNotificationFailedAt: new Date().toISOString() }, { merge: true }).catch(() => undefined);
       }
