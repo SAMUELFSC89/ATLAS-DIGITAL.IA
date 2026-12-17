@@ -33,8 +33,10 @@ function Field({ label, value, children }: { label: string; value?: string; chil
 
 function WebsiteValue({ value }: { value: string }) {
   const href = siteHref(value);
+  // Links from Instagram carry long tracking parameters; show only the address itself.
+  const label = href ? (() => { const url = new URL(href); return (url.host + url.pathname).replace(/\/$/, ''); })() : value;
   return href
-    ? <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#E2B755] hover:underline break-all">{value}<ExternalLink className="w-3 h-3 shrink-0" /></a>
+    ? <a href={href} target="_blank" rel="noopener noreferrer" title={value} className="inline-flex items-center gap-1 text-[#E2B755] hover:underline break-all">{label}<ExternalLink className="w-3 h-3 shrink-0" /></a>
     : <>{value}</>;
 }
 

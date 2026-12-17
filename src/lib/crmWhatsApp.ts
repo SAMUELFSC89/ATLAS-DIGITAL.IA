@@ -7,22 +7,29 @@ export function getLeadWhatsAppUrl(lead: Lead): string {
   const phone = digits.length === 10 || digits.length === 11 ? '55' + digits : digits;
   if (!/^55\d{10,11}$/.test(phone)) return '';
 
-  const company = lead.companyName?.trim() || 'sua empresa';
+  const form = lead.siteForm;
+  // Older forms only asked for one name, so the company name can also be the "person" name.
+  const formPerson = form && form.name.trim() && form.name.trim() !== form.companyName.trim() ? form.name : '';
+  const responsible = lead.responsible?.trim() || '';
+  const person = formPerson.trim()
+    || (responsible && responsible !== 'Não informado' && responsible !== lead.companyName?.trim() ? responsible : '');
+  const firstName = person.split(/\s+/)[0];
+  const greeting = firstName ? `Olá, ${firstName}, tudo bem?` : 'Olá, tudo bem?';
+  // When the visitor left the company blank, the card title is their own name.
+  const company = form && !form.companyName.trim() ? 'sua empresa' : lead.companyName?.trim() || 'sua empresa';
   const segment = lead.segment?.trim();
   const businessContext = segment ? `, do segmento de ${segment}` : '';
-  const firstName = (lead.siteForm?.name || lead.responsible || '').trim().split(/\s+/)[0];
-  const greeting = firstName && firstName !== 'Não' ? `Olá, ${firstName}, tudo bem?` : 'Olá, tudo bem?';
   const message = lead.source === 'site-form'
     ? `${greeting} Aqui é da Atlas Digital!
 
-Recebemos seu cadastro pelo nosso site solicitando uma análise gratuita para o site da ${company}${businessContext}.
+Recebemos seu cadastro pelo nosso site solicitando uma análise gratuita para o site ${company === 'sua empresa' ? 'da sua empresa' : 'da ' + company}${businessContext}.
 
 Quero entender um pouco melhor o seu negócio e mostrar como um site profissional pode apresentar seus serviços e facilitar o contato de novos clientes.
 
 Podemos conversar por aqui?`
     : `${greeting} Aqui é da Atlas Digital!
 
-Estou entrando em contato para conversar sobre a presença digital da ${company}${businessContext}.
+Estou entrando em contato para conversar sobre a presença digital ${company === 'sua empresa' ? 'da sua empresa' : 'da ' + company}${businessContext}.
 
 Quero entender o que você precisa e apresentar como um site profissional pode ajudar sua empresa a mostrar seus serviços e receber contatos de novos clientes. Podemos conversar por aqui?`;
 
