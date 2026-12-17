@@ -9,9 +9,9 @@ import SiteContacts from './SiteContacts';
 
 function getLeadWhatsAppUrl(lead: Lead): string {
   const rawNumber = lead.whatsapp?.trim() || lead.phone?.trim() || '';
-  const digits = rawNumber.replace(/\\D/g, '');
+  const digits = rawNumber.replace(/\D/g, '');
   const phone = digits.length === 10 || digits.length === 11 ? '55' + digits : digits;
-  if (!/^55\\d{10,11}$/.test(phone)) return '';
+  if (!/^55\d{10,11}$/.test(phone)) return '';
 
   const company = lead.companyName?.trim() || 'sua empresa';
   const segment = lead.segment?.trim();
