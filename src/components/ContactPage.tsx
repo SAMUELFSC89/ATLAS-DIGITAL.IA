@@ -3,6 +3,8 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Globe, LoaderCircle, MessageCircle
 import AtlasLogo from './AtlasLogo';
 import LegalModals from './LegalModals';
 import { CONTACT_CAMPAIGN_KEYS, CONTACT_WHATSAPP_URL, DIRECT_WHATSAPP_URL, normalizeBrazilianWhatsApp } from '../lib/contact';
+import { trackChatGptLead } from '../lib/chatgptAds';
+import CookieNotice from './CookieNotice';
 
 import AtlasSiteBackdrop from './AtlasSiteBackdrop';
 
@@ -13,6 +15,7 @@ function trackWhatsAppClick() {
   };
   (tracking.dataLayer ??= []).push({ event: 'whatsapp_click' });
   tracking.gtag?.('event', 'conversion', { send_to: 'AW-18520752630/6fr4CPC4xLgdEPaDsf9E' });
+  trackChatGptLead();
 }
 
 const inputClass = 'w-full rounded-xl border border-[#344052] bg-[#0d1520] px-4 py-3 text-base text-white placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e2b755]';
@@ -76,6 +79,7 @@ export default function ContactPage() {
       }
       const tracking = window as Window & { dataLayer?: Array<{ event: string }> };
       (tracking.dataLayer ??= []).push({ event: 'generate_lead' });
+      trackChatGptLead();
       setSaved(true);
     } catch {
       setError('Não foi possível confirmar o envio. Confira sua conexão e tente novamente.');
@@ -174,6 +178,7 @@ export default function ContactPage() {
         </section>
       </main>
       <footer className="border-t border-white/10 px-5 py-4 text-center text-xs text-slate-400">Atlas Digital · Porto Alegre, RS</footer>
+      <CookieNotice />
       <LegalModals activeDoc={showPrivacy ? 'privacidade' : null} onClose={closePrivacy} />
     </div>
   );

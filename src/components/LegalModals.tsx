@@ -82,11 +82,11 @@ Transparência, ética, velocidade e obsessão pela qualidade são as marcas reg
             },
             {
               title: '2. Categorias de Cookies Utilizados',
-              content: 'Utilizamos três categorias principais de cookies: (a) Cookies Essenciais: estritamente necessários para permitir o funcionamento técnico de componentes como modais, envio seguro de formulários e integridade de simulações; (b) Cookies de Preferência: que lembram o segmento selecionado na demonstração interativa; (c) Cookies de Análise: que geram relatórios estatísticos anônimos de tráfego (como páginas mais acessadas) sem identificar individualmente o usuário.'
+              content: 'Utilizamos quatro categorias principais de cookies: (a) Cookies Essenciais: estritamente necessários para permitir o funcionamento técnico de componentes como modais, envio seguro de formulários e integridade de simulações; (b) Cookies de Preferência: que lembram o segmento selecionado na demonstração interativa; (c) Cookies de Análise: que geram relatórios estatísticos anônimos de tráfego (como páginas mais acessadas) sem identificar individualmente o usuário; (d) Cookies de Publicidade: usados pelo pixel do ChatGPT Ads, da OpenAI, para saber se um contato feito no site veio de um anúncio. Eles só são gravados se você clicar em Aceitar no aviso de cookies.'
             },
             {
               title: '3. Como Gerenciar ou Desativar Cookies?',
-              content: 'O consentimento para o uso de cookies pode ser revogado ou configurado a qualquer momento. A maioria dos navegadores de internet modernos permite que você apague os cookies já existentes, bloqueie a instalação de novos cookies ou configure avisos prévios. Lembre-se que desativar os cookies essenciais poderá afetar negativamente o funcionamento de recursos do site, incluindo o Simulador de Escopo.'
+              content: 'O consentimento para o uso de cookies pode ser revogado ou configurado a qualquer momento. Para os cookies de publicidade, use o link Preferências de cookies no rodapé da página inicial. A maioria dos navegadores de internet modernos permite que você apague os cookies já existentes, bloqueie a instalação de novos cookies ou configure avisos prévios. Lembre-se que desativar os cookies essenciais poderá afetar negativamente o funcionamento de recursos do site, incluindo o Simulador de Escopo.'
             }
           ]
         };
