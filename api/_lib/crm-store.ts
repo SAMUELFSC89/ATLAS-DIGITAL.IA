@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { getFirestoreAdmin } from './db-helper.js';
-import type { Lead } from '../../src/types.js';
+import type { Lead, LeadSiteForm } from '../../src/types.js';
 import { CRM_NEXT_ACTION, nextCrmStage, type CrmInteraction } from '../../src/lib/crmPipeline.js';
 
 export const crmHash = (value: string) => createHash('sha256').update(value).digest('hex');
@@ -23,6 +23,51 @@ export function leadContactKeys(lead: Pick<Lead, 'whatsapp' | 'phone'>): string[
 
 export function leadContactQuery(account: ReturnType<typeof crmAccount>, keys: string[]) {
   return account.collection('leads').where('contactKeys', 'array-contains-any', keys).limit(2);
+}
+
+const formText = (value: unknown, max: number) => typeof value === 'string' ? value.trim().slice(0, max) : '';
+
+/** The fields the visitor filled in, as shown in the CRM lead details. */
+export function siteFormSnapshot(contact: Record<string, unknown>, phone: string): LeadSiteForm {
+  const campaign: LeadSiteForm['campaign'] = {};
+  const rawCampaign = contact.campaign && typeof contact.campaign === 'object' ? contact.campaign as Record<string, unknown> : {};
+  for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'] as const) {
+    const value = formText(rawCampaign[key], 200);
+    if (value) campaign[key] = value;
+  }
+  const form: LeadSiteForm = {
+    name: formText(contact.name, 160),
+    companyName: formText(contact.companyName, 160),
+    segment: formText(contact.segment, 120),
+    website: formText(contact.website, 300),
+    email: formText(contact.email, 254),
+    whatsapp: '+' + phone,
+    source: contact.source === 'homepage_modal' ? 'homepage_modal' : 'contact_page',
+    campaign,
+    createdAt: formText(contact.createdAt, 40),
+  };
+  const clickedAt = formText(contact.whatsappClickedAt, 40);
+  if (clickedAt) form.whatsappClickedAt = clickedAt;
+  return form;
+}
+
+// Firestore returns map keys in its own order, so compare with sorted keys.
+const stable = (value: unknown): string => value && typeof value === 'object' && !Array.isArray(value)
+  ? '{' + Object.keys(value).sort().map(key => JSON.stringify(key) + ':' + stable((value as Record<string, unknown>)[key])).join(',') + '}'
+  : JSON.stringify(value ?? null);
+const sameForm = (a: unknown, b: LeadSiteForm) => stable(a) === stable(b);
+
+function refreshSiteForm(
+  tx: FirebaseFirestore.Transaction,
+  ref: FirebaseFirestore.DocumentReference,
+  lead: FirebaseFirestore.DocumentData | undefined,
+  siteForm: LeadSiteForm,
+  personName: string,
+) {
+  const patch: Record<string, unknown> = {};
+  if (!sameForm(lead?.siteForm, siteForm)) patch.siteForm = siteForm;
+  if (!lead?.responsible && personName) patch.responsible = personName;
+  if (Object.keys(patch).length) tx.update(ref, patch);
 }
 
 /**
@@ -49,6 +94,8 @@ export async function upsertSiteContactToCrm(
   const website = typeof contact.website === 'string' ? contact.website.trim().slice(0, 300) : '';
   const emailAddress = typeof contact.email === 'string' ? contact.email.trim().slice(0, 254) : '';
   const createdAt = typeof contact.createdAt === 'string' ? contact.createdAt : new Date().toISOString();
+  const siteForm = siteFormSnapshot(contact, phone);
+  const personName = siteForm.name && siteForm.name !== siteForm.companyName ? siteForm.name : '';
   const sourceNote = [
     'Lead captado pelo formulário do site da Atlas.',
     segment ? 'Ramo: ' + segment + '.' : '',
@@ -64,9 +111,14 @@ export async function upsertSiteContactToCrm(
     if (typeof savedLeadId === 'string') {
       const savedRef = leads.doc(savedLeadId);
       const savedSnapshot = savedLeadId === targetRef.id ? targetSnapshot : await tx.get(savedRef);
-      if (savedSnapshot.exists) return savedLeadId;
+      if (savedSnapshot.exists) {
+        // Fills the form copy on cards created before it existed and keeps the WhatsApp click current.
+        refreshSiteForm(tx, savedRef, savedSnapshot.data(), siteForm, personName);
+        return savedLeadId;
+      }
     }
     if (targetSnapshot.exists) {
+      refreshSiteForm(tx, targetRef, targetSnapshot.data(), siteForm, personName);
       tx.set(contactRef, { crmLeadId: targetRef.id, crmSyncedAt: new Date().toISOString() }, { merge: true });
       return targetRef.id;
     }
@@ -80,7 +132,9 @@ export async function upsertSiteContactToCrm(
         website: existing.website || website,
         segment: existing.segment || segment,
         notes: [String(existing.notes || '').trim(), sourceNote].filter(Boolean).join('\n').slice(0, 2000),
+        siteForm,
       };
+      if (!existing.responsible && personName) patch.responsible = personName;
       if (!existing.companyName || existing.companyName === '+' + phone) patch.companyName = companyName;
       if (!existing.phone) patch.phone = '+' + phone;
       if (!existing.whatsapp) patch.whatsapp = '+' + phone;
@@ -92,7 +146,7 @@ export async function upsertSiteContactToCrm(
     const data = {
       id: targetRef.id,
       companyName,
-      responsible: '',
+      responsible: personName,
       phone: '+' + phone,
       whatsapp: '+' + phone,
       email: emailAddress,
@@ -115,6 +169,7 @@ export async function upsertSiteContactToCrm(
       createdAt,
       contactKeys: [phone],
       source: 'site-form',
+      siteForm,
     };
     tx.create(targetRef, data);
     tx.set(contactRef, { crmLeadId: targetRef.id, crmSyncedAt: new Date().toISOString() }, { merge: true });
