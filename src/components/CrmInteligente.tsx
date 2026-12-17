@@ -6,32 +6,8 @@ import {
 import { Lead, LeadStatus } from '../types';
 import { AI_MEMORY_LIMIT } from '../lib/aiTraining';
 import SiteContacts from './SiteContacts';
-
-function getLeadWhatsAppUrl(lead: Lead): string {
-  const rawNumber = lead.whatsapp?.trim() || lead.phone?.trim() || '';
-  const digits = rawNumber.replace(/\D/g, '');
-  const phone = digits.length === 10 || digits.length === 11 ? '55' + digits : digits;
-  if (!/^55\d{10,11}$/.test(phone)) return '';
-
-  const company = lead.companyName?.trim() || 'sua empresa';
-  const segment = lead.segment?.trim();
-  const businessContext = segment ? `, do segmento de ${segment}` : '';
-  const message = lead.source === 'site-form'
-    ? `Olá, tudo bem? Aqui é da Atlas Digital!
-
-Recebemos seu cadastro pelo nosso site solicitando uma análise gratuita para o site da ${company}${businessContext}.
-
-Quero entender um pouco melhor o seu negócio e mostrar como um site profissional pode apresentar seus serviços e facilitar o contato de novos clientes.
-
-Podemos conversar por aqui?`
-    : `Olá, tudo bem? Aqui é da Atlas Digital!
-
-Estou entrando em contato para conversar sobre a presença digital da ${company}${businessContext}.
-
-Quero entender o que você precisa e apresentar como um site profissional pode ajudar sua empresa a mostrar seus serviços e receber contatos de novos clientes. Podemos conversar por aqui?`;
-
-  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
-}
+import CrmLeadDetails from './CrmLeadDetails';
+import { getLeadWhatsAppUrl } from '../lib/crmWhatsApp';
 
 interface CrmInteligenteProps {
   leads: Lead[];
@@ -64,6 +40,8 @@ export default function CrmInteligente({
 }: CrmInteligenteProps) {
   
   const [selectedLeadForEdit, setSelectedLeadForEdit] = useState<Lead | null>(null);
+  const [detailsLeadId, setDetailsLeadId] = useState<string | null>(null);
+  const detailsLead = leads.find(lead => lead.id === detailsLeadId);
   const activeLead = leads.find(lead => lead.id === selectedLeadForEdit?.id);
   const activeAiDraft = activeLead?.aiDraft;
   const aiPaused = activeLead?.aiPaused === true;
@@ -155,6 +133,13 @@ export default function CrmInteligente({
     });
   };
 
+  const openEdit = (lead: Lead) => {
+    setSelectedLeadForEdit(lead);
+    setHandoffNotice('');
+    setMemoryDraft(lead.aiMemory ?? '');
+    setMemoryNotice('');
+  };
+
   const handleSaveEdit = (e: React.FormEvent) => {
     e.preventDefault();
     if (selectedLeadForEdit) {
@@ -224,12 +209,21 @@ export default function CrmInteligente({
                   colLeads.map((lead) => (
                     <div 
                       key={lead.id}
-                      className={`bg-gray-950/40 border border-gray-900 hover:border-gray-800 rounded-xl p-4 space-y-3 shadow-md border-l-3 transition-all duration-200 ${col.borderClass}`}
+                      onClick={(event) => {
+                        // Buttons, links and the stage selector keep their own action.
+                        if ((event.target as HTMLElement).closest('a, button, select, input, textarea')) return;
+                        setDetailsLeadId(lead.id);
+                      }}
+                      className={`bg-gray-950/40 border border-gray-900 hover:border-gray-700 rounded-xl p-4 space-y-3 shadow-md border-l-3 transition-all duration-200 cursor-pointer ${col.borderClass}`}
                     >
                       <div className="flex items-start justify-between gap-1.5">
-                        <div className="space-y-0.5">
-                          <h5 className="text-white text-xs font-bold leading-tight line-clamp-1">{lead.companyName}</h5>
-                          <span className="text-[9px] text-gray-500 block font-mono">{lead.segment} &bull; {lead.city}</span>
+                        <div className="space-y-0.5 min-w-0">
+                          <h5 className="text-white text-xs font-bold leading-tight line-clamp-1">
+                            <button type="button" onClick={() => setDetailsLeadId(lead.id)} className="text-left hover:underline focus:outline-none focus-visible:underline" aria-label={`Ver detalhes de ${lead.companyName}`}>
+                              {lead.companyName}
+                            </button>
+                          </h5>
+                          <span className="text-[9px] text-gray-500 block font-mono">{[lead.segment, lead.city].filter(Boolean).join(' • ') || (lead.source === 'site-form' ? 'Formulário do site' : '')}</span>
                         </div>
                         
                         {/* Atlas Score badge */}
@@ -290,12 +284,7 @@ export default function CrmInteligente({
 
                           {/* Quick Edit */}
                           <button
-                            onClick={() => {
-                          setSelectedLeadForEdit(lead);
-                          setHandoffNotice('');
-                          setMemoryDraft(lead.aiMemory ?? '');
-                          setMemoryNotice('');
-                        }}
+                            onClick={() => openEdit(lead)}
                             className="p-1 rounded bg-gray-900 hover:bg-white hover:text-black transition-colors"
                             title="Editar Lead"
                           >
@@ -335,6 +324,16 @@ export default function CrmInteligente({
           );
         })}
       </div>
+
+      {detailsLead && !selectedLeadForEdit && (
+        <CrmLeadDetails
+          lead={detailsLead}
+          onClose={() => setDetailsLeadId(null)}
+          onEdit={() => openEdit(detailsLead)}
+          onCopilot={() => { setDetailsLeadId(null); onSelectLeadForCopilot(detailsLead); }}
+          onAudit={() => { setDetailsLeadId(null); onTriggerAuditForLead(detailsLead); }}
+        />
+      )}
 
       {/* Edit Lead Overlay Modal */}
       {selectedLeadForEdit && (

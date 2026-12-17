@@ -109,6 +109,20 @@ export interface AtlasScoreReport {
 
 export type LeadStatus = 'Novo' | 'Contato' | 'Resposta' | 'Reunião' | 'Proposta' | 'Negociação' | 'Fechado' | 'Pós-venda';
 
+/** Copy of what the visitor typed in the Atlas site form, kept on the CRM card. */
+export interface LeadSiteForm {
+  name: string;
+  companyName: string;
+  segment: string;
+  website: string;
+  email: string;
+  whatsapp: string;
+  source: 'homepage_modal' | 'contact_page';
+  campaign: Partial<Record<'utm_source' | 'utm_medium' | 'utm_campaign' | 'utm_content' | 'utm_term', string>>;
+  createdAt: string;
+  whatsappClickedAt?: string;
+}
+
 export interface Lead {
   id: string;
   companyName: string;
@@ -137,6 +151,7 @@ export interface Lead {
   segment: string;
   createdAt: string;
   source?: string;
+  siteForm?: LeadSiteForm;
   aiMemory?: string;
   aiPaused?: boolean;
   aiDraft?: { reply: string; memory: string; updatedAt: string } | null;
