@@ -292,7 +292,6 @@ export default function App() {
       <>
         <Suspense fallback={<div className="min-h-screen bg-[#0e0e0c]" />}>
           <NovaHome
-            onPedirOrcamento={openContactWithPrefill}
             onEntrar={() => { setIsPortalActive(true); setActivePortalTab('dashboard'); }}
             onDocLegal={setActiveLegalDoc}
           />
