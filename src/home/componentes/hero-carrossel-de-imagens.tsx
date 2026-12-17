@@ -42,8 +42,8 @@ export const HeroCarrosselDeImagens: React.FC<HeroCarrosselDeImagensProps> = ({
     show: { opacity: 1, y: 0, transition: { type: "spring" as const, stiffness: 100, damping: 20 } },
   };
 
-  // Duplica as imagens para o laço ficar contínuo
-  const duplicatedImages = [...images, ...images];
+  // Quatro cópias: a faixa anda uma cópia e recomeça, sem salto nem espaço vazio em telas largas
+  const duplicatedImages = [...images, ...images, ...images, ...images];
 
   return (
     <section
@@ -58,7 +58,7 @@ export const HeroCarrosselDeImagens: React.FC<HeroCarrosselDeImagensProps> = ({
           initial="hidden"
           animate="show"
           variants={FADE_IN_ANIMATION_VARIANTS}
-          className="mb-4 inline-block rounded-full border border-border bg-card/50 px-4 py-1.5 text-sm font-medium text-muted-foreground backdrop-blur-sm"
+          className="mb-4 inline-block rounded-full border border-border bg-card/85 px-4 py-1.5 text-sm font-medium text-muted-foreground"
         >
           {tagline}
         </motion.div>
@@ -116,33 +116,24 @@ export const HeroCarrosselDeImagens: React.FC<HeroCarrosselDeImagensProps> = ({
 
       {/* Faixa de imagens em movimento */}
       <div className="absolute bottom-0 left-0 w-full h-1/3 md:h-2/5 [mask-image:linear-gradient(to_bottom,transparent,black_20%,black_80%,transparent)]">
-        <motion.div
-          className="flex gap-4"
-          animate={{
-            x: ["-100%", "0%"],
-            transition: {
-              ease: "linear",
-              duration: 40,
-              repeat: Infinity,
-            },
-          }}
-        >
+        <div className="animate-carrossel flex w-max">
           {duplicatedImages.map((src, index) => (
             <div
               key={index}
-              className="relative aspect-[3/4] h-48 md:h-64 flex-shrink-0"
+              className="relative mr-4 aspect-[3/4] h-48 md:h-64 flex-shrink-0"
               style={{
                 rotate: `${(index % 2 === 0 ? -2 : 5)}deg`,
               }}
             >
               <img
                 src={src}
-                alt={`Imagem de exemplo ${index + 1}`}
+                alt={index < images.length ? `Imagem de exemplo ${index + 1}` : ''}
+                decoding="async"
                 className="w-full h-full object-cover rounded-2xl shadow-md"
               />
             </div>
           ))}
-        </motion.div>
+        </div>
       </div>
     </section>
   );

@@ -146,8 +146,17 @@ export default function NotasCaindo({ fundo = '#0e0e0c' }) {
     const celular = window.innerWidth < 768
     const QTD = celular ? 12 : 24
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+    let renderer
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+    } catch {
+      return // aparelho sem WebGL: a página segue sem as notas
+    }
+    // Começa na nitidez da tela (até 1,5x) e baixa sozinho se o aparelho não acompanhar.
+    const NITIDEZ_MINIMA = (window.devicePixelRatio || 1) >= 2 ? 1 : 0.75
+    let nitidez = Math.min(window.devicePixelRatio || 1, 1.5)
+    let intervalo = 1000 / 60 // telas de 120/144 Hz não precisam desenhar o fundo mais que 60x por segundo
+    renderer.setPixelRatio(nitidez)
     renderer.domElement.style.cssText = 'display:block;width:100%;height:100%'
     el.appendChild(renderer.domElement)
     const scene = new THREE.Scene()
@@ -226,6 +235,8 @@ export default function NotasCaindo({ fundo = '#0e0e0c' }) {
     notas.sort((a, b) => a.z - b.z).forEach((n, i) => (n.mesh.renderOrder = i))
 
     const redimensionar = () => {
+      // no celular a barra do navegador muda a altura durante a rolagem: ignora para não recriar a imagem
+      if (celular && window.innerWidth === vw && Math.abs(window.innerHeight - vh) < 140) return
       vw = window.innerWidth
       vh = window.innerHeight
       renderer.setSize(vw, vh, false)
@@ -248,8 +259,28 @@ export default function NotasCaindo({ fundo = '#0e0e0c' }) {
 
     let anterior = performance.now()
     const inicio = anterior
+    let ultimoQuadro = anterior
+    let somaQuadros = 0
+    let quadros = 0
     renderer.setAnimationLoop(() => {
       const agora = performance.now()
+      // mede o ritmo real da página; ignora pausas longas (aba escondida, carregamento)
+      const quadro = agora - ultimoQuadro
+      ultimoQuadro = agora
+      if (quadro < 250 && agora - inicio > 1500) {
+        somaQuadros += quadro
+        if (++quadros === 45) {
+          if (somaQuadros / quadros > 22) {
+            if (nitidez > NITIDEZ_MINIMA) {
+              nitidez = Math.max(NITIDEZ_MINIMA, nitidez - 0.25)
+              renderer.setPixelRatio(nitidez)
+            } else intervalo = 1000 / 30
+          }
+          somaQuadros = 0
+          quadros = 0
+        }
+      }
+      if (agora - anterior < intervalo - 3) return
       const dt = Math.min(0.05, (agora - anterior) / 1000)
       anterior = agora
       if (document.hidden) return
