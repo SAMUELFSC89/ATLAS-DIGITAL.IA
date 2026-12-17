@@ -1,11 +1,37 @@
 import React, { useState } from 'react';
 import { 
   Plus, Edit2, Calendar, MessageSquare, Award, Bot, Trash2, 
-  PlusCircle, Mail, Phone, Globe, DollarSign, X, Check, ArrowRight, TrendingUp 
+  PlusCircle, Mail, Phone, Globe, DollarSign, X, Check, ArrowRight, TrendingUp, MessageCircle 
 } from 'lucide-react';
 import { Lead, LeadStatus } from '../types';
 import { AI_MEMORY_LIMIT } from '../lib/aiTraining';
 import SiteContacts from './SiteContacts';
+
+function getLeadWhatsAppUrl(lead: Lead): string {
+  const rawNumber = lead.whatsapp?.trim() || lead.phone?.trim() || '';
+  const digits = rawNumber.replace(/\\D/g, '');
+  const phone = digits.length === 10 || digits.length === 11 ? '55' + digits : digits;
+  if (!/^55\\d{10,11}$/.test(phone)) return '';
+
+  const company = lead.companyName?.trim() || 'sua empresa';
+  const segment = lead.segment?.trim();
+  const businessContext = segment ? `, do segmento de ${segment}` : '';
+  const message = lead.source === 'site-form'
+    ? `Olá, tudo bem? Aqui é da Atlas Digital!
+
+Recebemos seu cadastro pelo nosso site solicitando uma análise gratuita para o site da ${company}${businessContext}.
+
+Quero entender um pouco melhor o seu negócio e mostrar como um site profissional pode apresentar seus serviços e facilitar o contato de novos clientes.
+
+Podemos conversar por aqui?`
+    : `Olá, tudo bem? Aqui é da Atlas Digital!
+
+Estou entrando em contato para conversar sobre a presença digital da ${company}${businessContext}.
+
+Quero entender o que você precisa e apresentar como um site profissional pode ajudar sua empresa a mostrar seus serviços e receber contatos de novos clientes. Podemos conversar por aqui?`;
+
+  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+}
 
 interface CrmInteligenteProps {
   leads: Lead[];
@@ -220,6 +246,18 @@ export default function CrmInteligente({
                         {lead.notes}
                       </p>
                       {lead.nextAction && <p className="text-[10px] text-gray-300">{lead.nextAction}</p>}
+                      {getLeadWhatsAppUrl(lead) && (
+                        <a
+                          href={getLeadWhatsAppUrl(lead)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Chamar ${lead.companyName} no WhatsApp`}
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-[10px] font-bold text-emerald-300 transition-colors hover:bg-emerald-500 hover:text-black"
+                        >
+                          <MessageCircle className="h-3.5 w-3.5" />
+                          Chamar no WhatsApp
+                        </a>
+                      )}
                       {lead.statusSource === 'whatsapp' && (
                         <p className="text-[10px] text-emerald-400">Etapa atualizada pelo WhatsApp</p>
                       )}
