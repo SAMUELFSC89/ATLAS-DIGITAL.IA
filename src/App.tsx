@@ -85,7 +85,7 @@ const NovaHome = lazy(() => import('./home/NovaHome'));
 const ExpressOrdersPanel = lazy(() => import('./components/ExpressOrdersPanel'));
 const expressLoading = <p role="status" className="p-5 text-sm text-zinc-300">Carregando Site Express…</p>;
 
-export default function App() {
+export default function App({ iniciarNoPortal = false }: { iniciarNoPortal?: boolean }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
   const [selectedPrefillSubject, setSelectedPrefillSubject] = useState<string>('');
@@ -94,7 +94,7 @@ export default function App() {
   const [activeLegalDoc, setActiveLegalDoc] = useState<LegalDocType>(null);
 
   // Portal / SaaS States
-  const [isPortalActive, setIsPortalActive] = useState(shouldOpenPortal);
+  const [isPortalActive, setIsPortalActive] = useState(() => iniciarNoPortal || shouldOpenPortal());
   useEffect(clearPortalRequest, []);
   const [currentUser, setCurrentUser] = useState<string | null | undefined>(undefined);
   const [activePortalTab, setActivePortalTab] = useState<string>('dashboard');

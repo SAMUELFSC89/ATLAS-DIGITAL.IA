@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import HeroCarrosselDeImagens from './componentes/hero-carrossel-de-imagens'
-import NotasCaindo from './componentes/NotasCaindo'
-import logoAtlas from './assets/logo-atlas-site.png'
+import logoAtlas from './assets/logo-atlas-site.webp'
 import { CONTACT_CAMPAIGN_KEYS, HOME_WHATSAPP_URL, normalizeBrazilianWhatsApp, trackWhatsAppClick } from '../lib/contact'
 import { trackChatGptLead } from '../lib/chatgptAds'
 import CookieNotice, { openCookiePreferences } from '../components/CookieNotice'
@@ -12,10 +11,13 @@ import CookieNotice, { openCookiePreferences } from '../components/CookieNotice'
   Props vindas do App: entrar na área do cliente e abrir os documentos legais.
   Os botões de orçamento abrem o WhatsApp direto; quem preferir ser chamado deixa o número no fim da página (vai para o CRM).
 */
+// O 3D das notas é pesado: carrega depois que o texto e os botões já apareceram.
+const NotasCaindo = lazy(() => import('./componentes/NotasCaindo'))
+
 const EMAIL = 'contato@atlasdigital.ia.br'
 
 const imagensCarrossel = Object.entries(
-  import.meta.glob('./assets/projetos/[0-9]*.{webp,jpg,jpeg,png}', { eager: true, import: 'default' }),
+  import.meta.glob('./assets/carrossel/[0-9]*.{webp,jpg,jpeg,png}', { eager: true, import: 'default' }),
 )
   .sort(([a], [b]) => a.localeCompare(b))
   .map(([, src]) => src)
@@ -66,7 +68,7 @@ const etapas = [
 ]
 
 const Selo = ({ children }) => (
-  <span className="inline-block rounded-full border border-border bg-card/50 px-4 py-1.5 text-sm font-medium text-muted-foreground backdrop-blur-sm">
+  <span className="inline-block rounded-full border border-border bg-card/85 px-4 py-1.5 text-sm font-medium text-muted-foreground">
     {children}
   </span>
 )
@@ -130,7 +132,7 @@ function Nav({ onEntrar, onSobre }) {
   const [rolou, setRolou] = useState(false)
   useEffect(() => {
     const onScroll = () => setRolou(window.scrollY > 20)
-    window.addEventListener('scroll', onScroll)
+    window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
   // [texto, link] ou [texto, null, ação]
@@ -143,7 +145,7 @@ function Nav({ onEntrar, onSobre }) {
     ['Contato', '#contato'],
   ]
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-all ${rolou ? 'bg-ink/80 backdrop-blur-md border-b border-white/10' : ''}`}>
+    <header className={`fixed inset-x-0 top-0 z-50 transition-all ${rolou ? 'bg-ink/97 border-b border-white/10' : ''}`}>
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
         <a href="/" aria-label="Atlas Digital">
           <img src={logoAtlas} alt="Atlas Digital" className="h-12 w-auto md:h-14" />
@@ -273,7 +275,7 @@ function Projetos() {
           {projetos.map((p, i) => (
             <a key={p.nome} href="#contato" data-grupo="projetos" className={`nh-reveal group block ${i % 2 ? 'md:mt-24' : ''}`}>
               <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-white/10 shadow-2xl shadow-black/40">
-                <img src={p.img} alt={`Site para ${p.nome.toLowerCase()}`} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                <img src={p.img} alt={`Site para ${p.nome.toLowerCase()}`} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-6 md:p-8">
                   <div>
@@ -489,7 +491,7 @@ export default function NovaHome({ onEntrar = () => {}, onDocLegal = () => {} })
   }
   return (
     <div className="nova-home min-h-screen bg-ink font-sans text-paper antialiased">
-      <NotasCaindo />
+      <Suspense fallback={null}><NotasCaindo /></Suspense>
       <Nav onEntrar={onEntrar} onSobre={() => onDocLegal('sobre')} />
       <main className="relative z-10">
         <div onClick={cliqueNoHero}>
