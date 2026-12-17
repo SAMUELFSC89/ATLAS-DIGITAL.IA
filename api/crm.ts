@@ -1,5 +1,5 @@
 import { getFirestoreAdmin } from './_lib/db-helper.js';
-import { crmAccount, crmHash, leadContactKeys, leadContactQuery } from './_lib/crm-store.js';
+import { crmAccount, crmHash, leadContactKeys, leadContactQuery, syncRecentSiteContactsToCrm } from './_lib/crm-store.js';
 import { getAuthenticatedEmail } from './radar.js';
 import { CRM_NEXT_ACTION, CRM_STAGES } from '../src/lib/crmPipeline.js';
 import type { Lead, LeadStatus } from '../src/types.js';
@@ -40,6 +40,8 @@ export default async function handler(req: any, res: any) {
         const contacts = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }) as SiteContact);
         return res.status(200).json({ contacts });
       }
+      // Import website form submissions into the same Kanban pipeline as manually added leads.
+      if (canAccessSiteContacts) await syncRecentSiteContactsToCrm(email);
       const snapshot = await leads.orderBy('createdAt', 'desc').get();
       return res.status(200).json({ leads: snapshot.docs.map(doc => publicLead(doc.id, doc.data())), canAccessSiteContacts });
     }
