@@ -136,6 +136,7 @@ export interface Lead {
   notes: string;
   segment: string;
   createdAt: string;
+  source?: string;
   aiMemory?: string;
   aiPaused?: boolean;
   aiDraft?: { reply: string; memory: string; updatedAt: string } | null;
