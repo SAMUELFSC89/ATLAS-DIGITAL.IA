@@ -1,3 +1,5 @@
+import { trackChatGptLead } from './chatgptAds';
+
 export const ATLAS_WHATSAPP = '5551994578544';
 export const CONTACT_WHATSAPP_URL = `https://wa.me/${ATLAS_WHATSAPP}?text=${encodeURIComponent(
   'Olá! Enviei o formulário no site da Atlas Digital e gostaria de conversar sobre um site para minha empresa.',
@@ -12,7 +14,7 @@ export const HOME_WHATSAPP_URL = `https://wa.me/${ATLAS_WHATSAPP}?text=${encodeU
   'Olá! Vim pelo site da Atlas Digital e quero um site para minha empresa.',
 )}`;
 
-/** Conta o clique no WhatsApp para o Google Ads (o gtag só existe nas páginas que carregam a tag). */
+/** Conta o clique no WhatsApp para o Google Ads e o ChatGPT Ads (o gtag só existe nas páginas que carregam a tag). */
 export function trackWhatsAppClick(origin: string) {
   const tracking = window as Window & {
     dataLayer?: Array<Record<string, unknown>>;
@@ -20,6 +22,7 @@ export function trackWhatsAppClick(origin: string) {
   };
   (tracking.dataLayer ??= []).push({ event: 'whatsapp_click', origin });
   tracking.gtag?.('event', 'conversion', { send_to: 'AW-18520752630/6fr4CPC4xLgdEPaDsf9E' });
+  trackChatGptLead();
 }
 
 export const CONTACT_CAMPAIGN_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'] as const;

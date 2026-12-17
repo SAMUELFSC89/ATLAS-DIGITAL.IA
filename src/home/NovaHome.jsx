@@ -3,6 +3,8 @@ import HeroCarrosselDeImagens from './componentes/hero-carrossel-de-imagens'
 import NotasCaindo from './componentes/NotasCaindo'
 import logoAtlas from './assets/logo-atlas-site.png'
 import { CONTACT_CAMPAIGN_KEYS, HOME_WHATSAPP_URL, normalizeBrazilianWhatsApp, trackWhatsAppClick } from '../lib/contact'
+import { trackChatGptLead } from '../lib/chatgptAds'
+import CookieNotice, { openCookiePreferences } from '../components/CookieNotice'
 
 /*
   Página inicial da Atlas Digital (rota "/").
@@ -398,6 +400,7 @@ function Contato() {
       const resultado = await resposta.json().catch(() => ({}))
       if (!resposta.ok || resultado?.ok !== true) throw new Error(resultado?.error || 'Não foi possível enviar agora. Tente novamente.')
       ;(window.dataLayer ??= []).push({ event: 'generate_lead', origin: 'pagina-inicial' })
+      trackChatGptLead()
       setEnviado(true)
     } catch (falha) {
       setErro(falha instanceof Error && falha.name !== 'TimeoutError' ? falha.message : 'Não foi possível enviar agora. Tente novamente.')
@@ -469,6 +472,8 @@ function Rodape({ onDocLegal }) {
           <a href={`mailto:${EMAIL}`} className={link}>E-mail</a>
           <a href="/privacidade" className={link}>Privacidade</a>
           <a href="/termos-de-servico" className={link}>Termos de uso</a>
+          <button type="button" onClick={() => onDocLegal('cookies')} className={link}>Política de cookies</button>
+          <button type="button" onClick={openCookiePreferences} className={link}>Preferências de cookies</button>
         </div>
       </div>
       <p className="mx-auto mt-6 max-w-7xl text-xs text-paper/30">Fotos das cédulas de R$ 50 e R$ 100: Cerdded41, Wikimedia Commons, CC BY-SA 4.0.</p>
@@ -505,6 +510,7 @@ export default function NovaHome({ onEntrar = () => {}, onDocLegal = () => {} })
         <Contato />
       </main>
       <Rodape onDocLegal={onDocLegal} />
+      <CookieNotice />
       <a
         href={HOME_WHATSAPP_URL}
         target="_blank"

@@ -1,0 +1,75 @@
+// Medição do ChatGPT Ads. O pixel grava cookies de anúncio, então só carrega depois do aceite do visitante.
+const PIXEL_ID = '6FeZViGAJvicJhdZRoj6sv';
+const SDK_URL = 'https://bzrcdn.openai.com/sdk/oaiq.min.js';
+const CONSENT_KEY = 'atlas_cookies_anuncio';
+const LEAD_KEY = 'atlas_chatgpt_lead';
+
+type Oaiq = ((...args: unknown[]) => void) & { q?: unknown[] };
+type PixelWindow = Window & { oaiq?: Oaiq };
+export type AdConsent = 'aceito' | 'recusado' | null;
+
+let memoryConsent: AdConsent = null;
+let leadPending = false;
+let leadSent = false;
+
+export function getAdConsent(): AdConsent {
+  try {
+    const saved = localStorage.getItem(CONSENT_KEY);
+    return saved === 'aceito' || saved === 'recusado' ? saved : memoryConsent;
+  } catch {
+    return memoryConsent;
+  }
+}
+
+export function loadChatGptPixel() {
+  const w = window as PixelWindow;
+  if (w.oaiq || getAdConsent() !== 'aceito') return;
+  // O SDK lê a fila no formato oficial, com o objeto `arguments`.
+  const queue: Oaiq = function () { queue.q!.push(arguments); };
+  queue.q = [];
+  w.oaiq = queue;
+  const script = document.createElement('script');
+  script.async = true;
+  script.src = SDK_URL;
+  document.head.appendChild(script);
+  w.oaiq('init', { pixelId: PIXEL_ID });
+}
+
+export function setAdConsent(accepted: boolean) {
+  memoryConsent = accepted ? 'aceito' : 'recusado';
+  try {
+    localStorage.setItem(CONSENT_KEY, memoryConsent);
+  } catch {
+    // Sem localStorage, a escolha vale só para esta visita.
+  }
+  const w = window as PixelWindow;
+  if (accepted) {
+    if (w.oaiq) w.oaiq('consent', true);
+    else loadChatGptPixel();
+    if (leadPending) trackChatGptLead();
+  } else {
+    leadPending = false;
+    w.oaiq?.('consent', false);
+  }
+}
+
+/** Conta um lead por visita: formulário seguido de WhatsApp é a mesma pessoa. */
+export function trackChatGptLead() {
+  const consent = getAdConsent();
+  if (consent !== 'aceito') {
+    // Ainda sem escolha: só envia se o visitante aceitar depois, nesta mesma página.
+    leadPending = consent === null;
+    return;
+  }
+  leadPending = false;
+  if (leadSent) return;
+  try {
+    if (sessionStorage.getItem(LEAD_KEY)) return;
+    sessionStorage.setItem(LEAD_KEY, '1');
+  } catch {
+    // Sem sessionStorage, vale o controle em memória.
+  }
+  leadSent = true;
+  loadChatGptPixel();
+  (window as PixelWindow).oaiq?.('measure', 'lead_created', { type: 'customer_action' });
+}
