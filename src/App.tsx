@@ -54,6 +54,7 @@ import { PROBLEMS, SOLUTIONS, STEPS, DIFFERENTIALS, TESTIMONIALS, TARGET_SEGMENT
 import MockupShowcase from './components/MockupShowcase';
 import PortfolioShowcase from './components/PortfolioShowcase';
 import BudgetSimulator from './components/BudgetSimulator';
+import { clearPortalRequest, reloadIntoPortal, shouldOpenPortal } from './lib/chatgptAds';
 import InteractiveContactModal from './components/InteractiveContactModal';
 import SegmentDemoShowcase from './components/SegmentDemoShowcase';
 import AtlasLogo from './components/AtlasLogo';
@@ -93,7 +94,8 @@ export default function App() {
   const [activeLegalDoc, setActiveLegalDoc] = useState<LegalDocType>(null);
 
   // Portal / SaaS States
-  const [isPortalActive, setIsPortalActive] = useState(false);
+  const [isPortalActive, setIsPortalActive] = useState(shouldOpenPortal);
+  useEffect(clearPortalRequest, []);
   const [currentUser, setCurrentUser] = useState<string | null | undefined>(undefined);
   const [activePortalTab, setActivePortalTab] = useState<string>('dashboard');
   const [auditLead, setAuditLead] = useState<Lead>();
@@ -292,7 +294,7 @@ export default function App() {
       <>
         <Suspense fallback={<div className="min-h-screen bg-[#0e0e0c]" />}>
           <NovaHome
-            onEntrar={() => { setIsPortalActive(true); setActivePortalTab('dashboard'); }}
+            onEntrar={() => { if (reloadIntoPortal()) return; setIsPortalActive(true); setActivePortalTab('dashboard'); }}
             onDocLegal={setActiveLegalDoc}
           />
         </Suspense>

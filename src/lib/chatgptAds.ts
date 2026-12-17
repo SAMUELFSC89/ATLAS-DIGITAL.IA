@@ -3,6 +3,7 @@ const PIXEL_ID = '6FeZViGAJvicJhdZRoj6sv';
 const SDK_URL = 'https://bzrcdn.openai.com/sdk/oaiq.min.js';
 const CONSENT_KEY = 'atlas_cookies_anuncio';
 const LEAD_KEY = 'atlas_chatgpt_lead';
+const PORTAL_KEY = 'atlas_abrir_portal';
 
 type Oaiq = ((...args: unknown[]) => void) & { q?: unknown[] };
 type PixelWindow = Window & { oaiq?: Oaiq };
@@ -33,6 +34,37 @@ export function loadChatGptPixel() {
   script.src = SDK_URL;
   document.head.appendChild(script);
   w.oaiq('init', { pixelId: PIXEL_ID });
+}
+
+/**
+ * O pixel lê formulários da página, então não pode continuar ativo no CRM.
+ * Se ele já carregou, recarrega a página para abrir o portal sem o pixel.
+ */
+export function reloadIntoPortal(): boolean {
+  if (!(window as PixelWindow).oaiq) return false;
+  try {
+    sessionStorage.setItem(PORTAL_KEY, '1');
+  } catch {
+    return false;
+  }
+  window.location.reload();
+  return true;
+}
+
+export function shouldOpenPortal(): boolean {
+  try {
+    return sessionStorage.getItem(PORTAL_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function clearPortalRequest() {
+  try {
+    sessionStorage.removeItem(PORTAL_KEY);
+  } catch {
+    // Nada a limpar.
+  }
 }
 
 export function setAdConsent(accepted: boolean) {
