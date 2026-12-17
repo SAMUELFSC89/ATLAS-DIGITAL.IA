@@ -1,4 +1,5 @@
 import { getFirestoreAdmin } from './_lib/db-helper.js';
+import { upsertSiteContactToCrm } from './_lib/crm-store.js';
 import { CONTACT_CAMPAIGN_KEYS, normalizeBrazilianWhatsApp, type ContactCampaign } from '../src/lib/contact.js';
 import type { Request, Response } from 'express';
 
@@ -179,6 +180,14 @@ export default async function handler(req: Request, res: Response) {
         return res.status(409).json({ error: 'Tente enviar seu contato novamente.' });
       }
       shouldNotify = !saved?.emailNotificationSentAt;
+    }
+
+    // Mirror the saved public form into the owner's normal CRM Kanban.
+    try {
+      const ownerEmail = (process.env.ATLAS_CONTACT_OWNER_EMAIL || 'samuelfsc89@gmail.com').trim().toLowerCase();
+      await upsertSiteContactToCrm(ownerEmail, id, record);
+    } catch (error) {
+      console.error('[Contato] Lead salvo, mas a sincronização com o CRM falhou.', error instanceof Error ? error.name : 'unknown');
     }
 
     let emailSent = false;
