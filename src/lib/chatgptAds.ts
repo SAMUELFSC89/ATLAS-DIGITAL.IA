@@ -1,4 +1,6 @@
-// Medição do ChatGPT Ads. O pixel grava cookies de anúncio, então só carrega depois do aceite do visitante.
+// Medição do ChatGPT Ads e do pixel da Meta. Os pixels gravam cookies de anúncio, então só carregam depois do aceite do visitante.
+import { grantMetaPixel, isMetaPixelLoaded, loadMetaPixel, revokeMetaPixel, trackMetaLead } from './metaPixel';
+
 const PIXEL_ID = '6FeZViGAJvicJhdZRoj6sv';
 const SDK_URL = 'https://bzrcdn.openai.com/sdk/oaiq.min.js';
 const CONSENT_KEY = 'atlas_cookies_anuncio';
@@ -24,7 +26,9 @@ export function getAdConsent(): AdConsent {
 
 export function loadChatGptPixel() {
   const w = window as PixelWindow;
-  if (w.oaiq || getAdConsent() !== 'aceito') return;
+  if (getAdConsent() !== 'aceito') return;
+  loadMetaPixel();
+  if (w.oaiq) return;
   // O SDK lê a fila no formato oficial, com o objeto `arguments`.
   const queue: Oaiq = function () { queue.q!.push(arguments); };
   queue.q = [];
@@ -41,7 +45,7 @@ export function loadChatGptPixel() {
  * Se ele já carregou, recarrega a página para abrir o portal sem o pixel.
  */
 export function reloadIntoPortal(): boolean {
-  if (!(window as PixelWindow).oaiq) return false;
+  if (!(window as PixelWindow).oaiq && !isMetaPixelLoaded()) return false;
   try {
     sessionStorage.setItem(PORTAL_KEY, '1');
   } catch {
@@ -78,10 +82,12 @@ export function setAdConsent(accepted: boolean) {
   if (accepted) {
     if (w.oaiq) w.oaiq('consent', true);
     else loadChatGptPixel();
+    grantMetaPixel();
     if (leadPending) trackChatGptLead();
   } else {
     leadPending = false;
     w.oaiq?.('consent', false);
+    revokeMetaPixel();
   }
 }
 
@@ -104,4 +110,5 @@ export function trackChatGptLead() {
   leadSent = true;
   loadChatGptPixel();
   (window as PixelWindow).oaiq?.('measure', 'lead_created', { type: 'customer_action' });
+  trackMetaLead();
 }
