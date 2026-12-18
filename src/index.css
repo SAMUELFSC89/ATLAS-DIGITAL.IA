@@ -189,15 +189,8 @@
 
 /* ---------- Página inicial nova (src/home/NovaHome.jsx) ---------- */
 html:has(.nova-home) { scroll-behavior: smooth; background-color: #0e0e0c; }
-@keyframes nh-marquee { to { transform: translateX(-50%); } }
-.nova-home .animate-marquee { animation: nh-marquee 30s linear infinite; will-change: transform; }
-/* Em CSS a animação roda na placa de vídeo, sem ocupar o processador a cada quadro. */
-@keyframes nh-carrossel { from { transform: translateX(-25%); } to { transform: translateX(0); } }
-.nova-home .animate-carrossel { animation: nh-carrossel 60s linear infinite; will-change: transform; }
-@media (min-width: 768px) { .nova-home .animate-carrossel { animation-duration: 36s; } }
 .nova-home .nh-reveal { opacity: 0; transform: translateY(-48px); transition: opacity .9s ease, transform .9s cubic-bezier(.22,1.2,.36,1); }
 .nova-home .nh-reveal.nh-visible { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   .nova-home .nh-reveal { transform: none; transition: opacity .4s ease; }
-  .nova-home .animate-marquee, .nova-home .animate-carrossel { animation: none; }
 }

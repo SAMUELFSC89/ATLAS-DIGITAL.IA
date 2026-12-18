@@ -2,7 +2,8 @@
 
 // Baseado em "hero-3" de Ravi Katiyar (@ravikatiyar162) (21st.dev), licença MIT: https://21st.dev/@ravikatiyar162/components/hero-3
 // Textos traduzidos para português e adaptado pelo Integra Sites. O aviso de licença está em THIRD_PARTY_NOTICES.md.
-import React from "react";
+import React, { useEffect, useRef } from "react";
+import { deslizar } from "../ritmo";
 import { motion } from "motion/react";
 const cn = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ")
 
@@ -44,6 +45,9 @@ export const HeroCarrosselDeImagens: React.FC<HeroCarrosselDeImagensProps> = ({
 
   // Quatro cópias: a faixa anda uma cópia e recomeça, sem salto nem espaço vazio em telas largas
   const duplicatedImages = [...images, ...images, ...images, ...images];
+
+  const faixa = useRef<HTMLDivElement>(null);
+  useEffect(() => deslizar(faixa.current!, 4, () => (window.innerWidth < 768 ? 60 : 36), 1), []);
 
   return (
     <section
@@ -116,7 +120,7 @@ export const HeroCarrosselDeImagens: React.FC<HeroCarrosselDeImagensProps> = ({
 
       {/* Faixa de imagens em movimento */}
       <div className="absolute bottom-0 left-0 w-full h-1/3 md:h-2/5 [mask-image:linear-gradient(to_bottom,transparent,black_20%,black_80%,transparent)]">
-        <div className="animate-carrossel flex w-max">
+        <div ref={faixa} className="animate-carrossel flex w-max will-change-transform">
           {duplicatedImages.map((src, index) => (
             <div
               key={index}
