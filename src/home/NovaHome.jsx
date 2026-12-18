@@ -3,6 +3,7 @@ import HeroCarrosselDeImagens from './componentes/hero-carrossel-de-imagens'
 import logoAtlas from './assets/logo-atlas-site.webp'
 import { CONTACT_CAMPAIGN_KEYS, HOME_WHATSAPP_URL, normalizeBrazilianWhatsApp, trackWhatsAppClick } from '../lib/contact'
 import { trackChatGptLead } from '../lib/chatgptAds'
+import { deslizar } from './ritmo'
 import CookieNotice, { openCookiePreferences } from '../components/CookieNotice'
 
 /*
@@ -199,12 +200,14 @@ function Nav({ onEntrar, onSobre }) {
 
 function Marquee() {
   const itens = ['Design sob medida', 'Carregamento rápido', 'SEO', 'Responsivo', 'WhatsApp integrado', 'Google Ads']
-  const lista = [...itens, ...itens]
+  const lista = [...itens, ...itens, ...itens, ...itens]
+  const faixa = useRef(null)
+  useEffect(() => deslizar(faixa.current, 4, () => 30, -1), [])
   return (
     <div className="overflow-hidden border-y border-white/10 bg-accent py-5 text-ink">
-      <div className="animate-marquee flex w-max gap-12 whitespace-nowrap font-['Instrument_Serif',Georgia,serif] text-3xl">
+      <div ref={faixa} className="animate-marquee flex w-max whitespace-nowrap will-change-transform font-['Instrument_Serif',Georgia,serif] text-3xl">
         {lista.map((t, i) => (
-          <span key={i} className="flex items-center gap-12">{t} <span>✦</span></span>
+          <span key={i} className="flex items-center gap-12 pr-12">{t} <span>✦</span></span>
         ))}
       </div>
     </div>

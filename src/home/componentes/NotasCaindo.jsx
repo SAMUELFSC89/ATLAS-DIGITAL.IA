@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
+import { animar, definirAlivio } from '../ritmo'
 
 /*
   Notas de dinheiro caindo ao fundo da página (atrás de todo o conteúdo).
@@ -155,7 +156,6 @@ export default function NotasCaindo({ fundo = '#0e0e0c' }) {
     // Começa na nitidez da tela (até 1,5x) e baixa sozinho se o aparelho não acompanhar.
     const NITIDEZ_MINIMA = (window.devicePixelRatio || 1) >= 2 ? 1 : 0.75
     let nitidez = Math.min(window.devicePixelRatio || 1, 1.5)
-    let intervalo = 1000 / 60 // telas de 120/144 Hz não precisam desenhar o fundo mais que 60x por segundo
     renderer.setPixelRatio(nitidez)
     renderer.domElement.style.cssText = 'display:block;width:100%;height:100%'
     el.appendChild(renderer.domElement)
@@ -257,33 +257,15 @@ export default function NotasCaindo({ fundo = '#0e0e0c' }) {
     }
     window.addEventListener('scroll', onScroll, { passive: true })
 
-    let anterior = performance.now()
-    const inicio = anterior
-    let ultimoQuadro = anterior
-    let somaQuadros = 0
-    let quadros = 0
-    renderer.setAnimationLoop(() => {
-      const agora = performance.now()
-      // mede o ritmo real da página; ignora pausas longas (aba escondida, carregamento)
-      const quadro = agora - ultimoQuadro
-      ultimoQuadro = agora
-      if (quadro < 250 && agora - inicio > 1500) {
-        somaQuadros += quadro
-        if (++quadros === 45) {
-          if (somaQuadros / quadros > 22) {
-            if (nitidez > NITIDEZ_MINIMA) {
-              nitidez = Math.max(NITIDEZ_MINIMA, nitidez - 0.25)
-              renderer.setPixelRatio(nitidez)
-            } else intervalo = 1000 / 30
-          }
-          somaQuadros = 0
-          quadros = 0
-        }
-      }
-      if (agora - anterior < intervalo - 3) return
-      const dt = Math.min(0.05, (agora - anterior) / 1000)
-      anterior = agora
-      if (document.hidden) return
+    definirAlivio(() => {
+      if (nitidez <= NITIDEZ_MINIMA) return false
+      nitidez = Math.max(NITIDEZ_MINIMA, nitidez - 0.25)
+      renderer.setPixelRatio(nitidez)
+      return true
+    })
+
+    const inicio = performance.now()
+    const parar = animar((dt, agora) => {
       const t = (agora - inicio) / 1000
       vento *= Math.pow(0.04, dt) // o vento passa em ~1 s
 
@@ -315,7 +297,8 @@ export default function NotasCaindo({ fundo = '#0e0e0c' }) {
     })
 
     return () => {
-      renderer.setAnimationLoop(null)
+      parar()
+      definirAlivio(null)
       window.removeEventListener('resize', redimensionar)
       window.removeEventListener('scroll', onScroll)
       geo.dispose()
