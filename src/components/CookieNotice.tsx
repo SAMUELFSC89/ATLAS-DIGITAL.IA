@@ -33,7 +33,7 @@ export default function CookieNotice() {
       className="fixed bottom-5 left-4 right-22 z-40 max-w-sm rounded-2xl border border-white/15 bg-[#161616] p-4 text-white shadow-2xl shadow-black/50 md:bottom-8 md:left-8"
     >
       <p className="text-sm leading-relaxed text-white/80">
-        Usamos cookies da OpenAI para saber quais anúncios trazem contatos. Se aceitar, os dados do formulário podem ser enviados a ela de forma codificada.
+        Usamos cookies da OpenAI e da Meta para saber quais anúncios trazem contatos. Se aceitar, os dados do formulário podem ser enviados à OpenAI de forma codificada.
       </p>
       <div className="mt-3 flex gap-2">
         <button type="button" onClick={() => choose(false)} className={buttonClass}>Recusar</button>
