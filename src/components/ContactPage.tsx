@@ -8,13 +8,18 @@ import CookieNotice from './CookieNotice';
 
 import AtlasSiteBackdrop from './AtlasSiteBackdrop';
 
-function trackWhatsAppClick() {
+/** Conta a conversão no Google Ads. `onSent` roda quando o Google confirma o envio, para a página só sair depois disso. */
+function trackWhatsAppClick(onSent?: () => void) {
   const tracking = window as Window & {
     dataLayer?: Array<{ event: string }>;
     gtag?: (...args: unknown[]) => void;
   };
   (tracking.dataLayer ??= []).push({ event: 'whatsapp_click' });
-  tracking.gtag?.('event', 'conversion', { send_to: 'AW-18520752630/6fr4CPC4xLgdEPaDsf9E' });
+  tracking.gtag?.('event', 'conversion', {
+    send_to: 'AW-18520752630/6fr4CPC4xLgdEPaDsf9E',
+    transport_type: 'beacon',
+    ...(onSent ? { event_callback: onSent } : {}),
+  });
   trackChatGptLead();
 }
 
@@ -33,11 +38,22 @@ export default function ContactPage() {
   useEffect(() => {
     if (!saved) return;
     whatsappLink.current?.focus();
-    const navigation = window.setTimeout(() => {
-      trackWhatsAppClick();
+    let left = false;
+    let fallback = 0;
+    // Abre o WhatsApp na mesma aba só depois que o Google recebe a conversão (ou em até 1,5 s, se a tag estiver bloqueada).
+    const openWhatsApp = () => {
+      if (left) return;
+      left = true;
       window.location.assign(CONTACT_WHATSAPP_URL);
+    };
+    const navigation = window.setTimeout(() => {
+      trackWhatsAppClick(openWhatsApp);
+      fallback = window.setTimeout(openWhatsApp, 1500);
     }, 650);
-    return () => window.clearTimeout(navigation);
+    return () => {
+      window.clearTimeout(navigation);
+      window.clearTimeout(fallback);
+    };
   }, [saved]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -119,7 +135,7 @@ export default function ContactPage() {
             href={DIRECT_WHATSAPP_URL}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={trackWhatsAppClick}
+            onClick={() => trackWhatsAppClick()}
             className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#e2b755] px-5 py-3 font-bold text-[#111827] hover:bg-[#f2cd78] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e2b755]"
           >
             <MessageCircle aria-hidden="true" className="size-5" />
@@ -138,7 +154,7 @@ export default function ContactPage() {
               <CheckCircle2 aria-hidden="true" className="mb-4 size-9 text-[#e2b755]" />
               <h2 id="contact-title" className="font-display text-2xl font-bold">Contato recebido</h2>
               <p className="mt-2 text-sm leading-relaxed text-slate-300" role="status">Abrindo o WhatsApp da Atlas com uma mensagem pronta para você enviar.</p>
-              <a ref={whatsappLink} href={CONTACT_WHATSAPP_URL} onClick={trackWhatsAppClick} className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#e2b755] px-4 font-bold text-[#111827] hover:bg-[#f2cd78]">
+              <a ref={whatsappLink} href={CONTACT_WHATSAPP_URL} onClick={() => trackWhatsAppClick()} className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#e2b755] px-4 font-bold text-[#111827] hover:bg-[#f2cd78]">
                 Abrir WhatsApp <ArrowRight aria-hidden="true" className="size-4" />
               </a>
             </div>
