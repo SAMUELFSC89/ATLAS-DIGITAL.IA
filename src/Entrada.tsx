@@ -6,7 +6,9 @@ import { reloadIntoPortal, shouldOpenPortal } from './lib/chatgptAds';
 const App = lazy(() => import('./App'));
 const NovaHome = lazy(() => import('./home/NovaHome'));
 
-const naHome = window.location.pathname.replace(/\/$/, '') === '';
+// O anúncio do Google aponta para /criacao-de-site/diagnostico: abre a página nova, com WhatsApp direto e conversão medida.
+const ENTRADAS_DA_HOME = ['', '/criacao-de-site', '/criacao-de-site/diagnostico'];
+const naHome = ENTRADAS_DA_HOME.includes(window.location.pathname.replace(/\/$/, ''));
 
 export default function Entrada() {
   const [abrirApp, setAbrirApp] = useState(() => !naHome || shouldOpenPortal());
