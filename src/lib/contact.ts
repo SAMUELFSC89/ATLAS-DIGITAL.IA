@@ -1,4 +1,4 @@
-import { trackChatGptLead } from './chatgptAds';
+import { trackChatGptLead } from './chatgptAds.js';
 
 export const ATLAS_WHATSAPP = '5551994578544';
 export const CONTACT_WHATSAPP_URL = `https://wa.me/${ATLAS_WHATSAPP}?text=${encodeURIComponent(

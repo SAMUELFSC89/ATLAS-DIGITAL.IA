@@ -1,5 +1,5 @@
 // Medição do ChatGPT Ads e do pixel da Meta. Os pixels gravam cookies de anúncio, então só carregam depois do aceite do visitante.
-import { grantMetaPixel, isMetaPixelLoaded, loadMetaPixel, revokeMetaPixel, trackMetaLead } from './metaPixel';
+import { grantMetaPixel, isMetaPixelLoaded, loadMetaPixel, revokeMetaPixel, trackMetaLead } from './metaPixel.js';
 
 const PIXEL_ID = '6FeZViGAJvicJhdZRoj6sv';
 const SDK_URL = 'https://bzrcdn.openai.com/sdk/oaiq.min.js';
