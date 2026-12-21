@@ -7,6 +7,19 @@ const CONSENT_KEY = 'atlas_cookies_anuncio';
 const LEAD_KEY = 'atlas_chatgpt_lead';
 const PORTAL_KEY = 'atlas_abrir_portal';
 
+type GtagWindow = Window & { gtag?: (...args: unknown[]) => void };
+
+/** O index.html começa com tudo negado; o aceite libera o Google Ads a gravar o clique do anúncio. */
+function updateGoogleConsent(granted: boolean) {
+  const value = granted ? 'granted' : 'denied';
+  (window as GtagWindow).gtag?.('consent', 'update', {
+    ad_storage: value,
+    ad_user_data: value,
+    ad_personalization: value,
+    analytics_storage: value,
+  });
+}
+
 type Oaiq = ((...args: unknown[]) => void) & { q?: unknown[] };
 type PixelWindow = Window & { oaiq?: Oaiq };
 export type AdConsent = 'aceito' | 'recusado' | null;
@@ -27,6 +40,7 @@ export function getAdConsent(): AdConsent {
 export function loadChatGptPixel() {
   const w = window as PixelWindow;
   if (getAdConsent() !== 'aceito') return;
+  updateGoogleConsent(true);
   loadMetaPixel();
   if (w.oaiq) return;
   // O SDK lê a fila no formato oficial, com o objeto `arguments`.
@@ -83,11 +97,13 @@ export function setAdConsent(accepted: boolean) {
     if (w.oaiq) w.oaiq('consent', true);
     else loadChatGptPixel();
     grantMetaPixel();
+    updateGoogleConsent(true);
     if (leadPending) trackChatGptLead();
   } else {
     leadPending = false;
     w.oaiq?.('consent', false);
     revokeMetaPixel();
+    updateGoogleConsent(false);
   }
 }
 
