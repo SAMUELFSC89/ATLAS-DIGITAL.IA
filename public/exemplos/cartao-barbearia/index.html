@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Barba Barbearia · Canoas</title>
+<meta name="description" content="Barbearia no Centro de Canoas. Corte, degradê e barba com hora marcada. Agende pelo WhatsApp.">
+<meta name="theme-color" content="#09090b">
+<meta name="robots" content="noindex, nofollow">
+<style>
+@font-face{font-family:'Unb';src:url(/exemplos/cartao-barbearia/fonts/unb-500.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'Unb';src:url(/exemplos/cartao-barbearia/fonts/unb-800.woff2) format('woff2');font-weight:800;font-style:normal;font-display:swap}
+@font-face{font-family:'Inter';src:url(/exemplos/cartao-barbearia/fonts/inter-400.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Inter';src:url(/exemplos/cartao-barbearia/fonts/inter-600.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:'Inter';src:url(/exemplos/cartao-barbearia/fonts/inter-800.woff2) format('woff2');font-weight:800;font-style:normal;font-display:swap}
+:root{--bg:#09090b;--card:#111114;--ink:#f1f1f3;--mut:#9b9ba5;--acc:#ef4444;--acc2:#f97316;--line:rgba(241,241,243,.1);--d:'Unb',sans-serif;--b:'Inter',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--b);overflow-x:hidden}
+a{color:inherit;text-decoration:none}img{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:3px}
+
+/* fundo: só aparece no computador, em volta do cartão */
+.scene{position:fixed;inset:0;overflow:hidden;z-index:0}
+.scene img{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;filter:blur(7px) brightness(.62) saturate(1.25);animation:drift 26s ease-in-out infinite alternate}
+.scene::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 80% at 50% 45%,rgba(9,9,11,.15),rgba(9,9,11,.8))}
+@media(max-width:619px){.scene{display:none}}
+@keyframes drift{to{transform:scale(1.08) translate(-2%,-1.5%)}}
+
+.card{position:relative;z-index:1;width:min(460px,100%);margin:0 auto;background:var(--card);min-height:100svh}
+@media(min-width:620px){
+  body{padding:48px 20px 64px}
+  .card{border-radius:30px;min-height:0;overflow:hidden;border:1px solid var(--line);box-shadow:0 40px 90px -30px rgba(0,0,0,.85),0 0 0 1px rgba(239,68,68,.08),0 0 80px -20px rgba(239,68,68,.35)}
+}
+
+/* capa */
+.cover{position:relative;height:210px;overflow:hidden}
+.cover img{width:100%;height:100%;object-fit:cover}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(17,17,20,0) 35%,var(--card) 98%)}
+.neon{position:absolute;left:0;right:0;top:0;height:3px;z-index:2;background:linear-gradient(90deg,transparent,var(--acc),var(--acc2),transparent);background-size:200% 100%;animation:sweep 4s linear infinite;box-shadow:0 0 18px var(--acc)}
+@keyframes sweep{from{background-position:200% 0}to{background-position:0 0}}
+.share-top{position:absolute;top:14px;right:14px;z-index:2;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(9,9,11,.55);backdrop-filter:blur(8px);border:1px solid var(--line)}
+.share-top svg{width:19px;height:19px}
+
+/* identidade */
+.id{padding:0 24px;text-align:center;margin-top:-62px;position:relative;z-index:1}
+.logo{width:112px;height:112px;margin:0 auto 16px;border-radius:50%;padding:3px;background:conic-gradient(from 0deg,var(--acc),var(--acc2),var(--acc));position:relative;animation:glow 3s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.0),0 0 28px rgba(239,68,68,.45)}50%{box-shadow:0 0 0 6px rgba(239,68,68,.12),0 0 46px rgba(249,115,22,.6)}}
+.logo div{width:100%;height:100%;border-radius:50%;background:#0d0d10;display:grid;place-items:center;font:800 34px/1 var(--d);letter-spacing:-.04em}
+.logo div span{background:linear-gradient(120deg,#fff 30%,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{font:800 32px/1 var(--d);letter-spacing:-.03em;text-transform:uppercase}
+.tag{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font:600 11px/1 var(--b);letter-spacing:.18em;text-transform:uppercase;color:var(--mut);padding:8px 14px;border:1px solid var(--line);border-radius:99px}
+.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc)}
+.rate{margin-top:14px;font-size:14px;color:var(--mut)}.rate b{color:#fbbf24;letter-spacing:2px;font-weight:600}.rate strong{color:var(--ink)}
+.bio{margin:14px auto 0;max-width:34ch;color:#c9c9d1}
+
+/* ações */
+.actions{padding:22px 20px 6px}
+.cta{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:16px;font-weight:800;font-size:16px;color:#fff;background:linear-gradient(90deg,var(--acc),var(--acc2));box-shadow:0 14px 30px -12px rgba(239,68,68,.7);position:relative;overflow:hidden}
+.cta svg{width:22px;height:22px;fill:currentColor}
+.cta::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:shine 3.6s ease-in-out infinite}
+@keyframes shine{0%,55%{left:-60%}100%{left:130%}}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.grid a,.grid button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 4px 12px;border-radius:14px;background:#17171b;border:1px solid var(--line);font-size:12px;font-weight:600;color:#d6d6dc;transition:border-color .2s,transform .2s}
+.grid a:hover,.grid button:hover{border-color:rgba(239,68,68,.5);transform:translateY(-2px)}
+.grid svg{width:22px;height:22px;stroke:var(--acc2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* blocos */
+.sec{padding:26px 20px 4px}
+.sec h2{font:800 15px/1 var(--d);letter-spacing:.02em;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.sec h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.svc{list-style:none}
+.svc a{display:flex;align-items:center;gap:14px;padding:13px 4px;border-bottom:1px solid var(--line)}
+.svc li:last-child a{border:0}
+.svc i{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.22)}
+.svc i svg{width:20px;height:20px;stroke:var(--acc2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.svc b{display:block;font-size:15px}.svc small{display:block;color:var(--mut);font-size:13px;line-height:1.35}
+.svc em{margin-left:auto;font-style:normal;font-size:12px;font-weight:600;color:var(--acc2);white-space:nowrap}
+
+.gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:0 20px 6px;scrollbar-width:none}
+.gal::-webkit-scrollbar{display:none}
+.gal figure{flex:0 0 62%;scroll-snap-align:start;border-radius:16px;overflow:hidden;position:relative;aspect-ratio:4/5}
+.gal img{width:100%;height:100%;object-fit:cover}
+.gal figcaption{position:absolute;left:10px;bottom:10px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:99px;background:rgba(9,9,11,.7);backdrop-filter:blur(6px)}
+
+.where{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#17171b}
+.map{position:relative;height:150px;overflow:hidden}
+.map img{width:100%;height:100%;object-fit:cover;filter:invert(.92) hue-rotate(180deg) saturate(.6) brightness(.9)}
+.pin{position:absolute;left:50%;top:48%;width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px rgba(239,68,68,.25),0 0 22px var(--acc)}
+.pin::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--acc);animation:ping 2s ease-out infinite}
+@keyframes ping{to{transform:scale(3);opacity:0}}
+.where div.t{padding:16px 16px 18px}
+.where b{display:block;font-size:15px}.where p{color:var(--mut);font-size:13.5px;margin-top:2px}
+.where .row{display:flex;gap:10px;margin-top:14px}
+.where .row a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:12px;font-size:13.5px;font-weight:600;border:1px solid var(--line);background:#1d1d22}
+.where .row a svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hours{display:flex;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px}
+.hours span{color:var(--mut)}
+
+footer{padding:26px 20px 30px;text-align:center;font-size:12px;color:#6f6f78}
+footer b{display:block;font:800 13px/1 var(--d);letter-spacing:.04em;color:var(--ink);margin-bottom:8px}
+
+.wf{position:fixed;right:18px;bottom:18px;z-index:5;width:58px;height:58px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.wf svg{width:30px;height:30px;fill:#fff}
+.toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);opacity:0;z-index:6;background:#f1f1f3;color:#09090b;font-size:13.5px;font-weight:600;padding:10px 16px;border-radius:99px;transition:.3s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* entrada em cascata */
+.in{opacity:0;transform:translateY(16px);animation:up .7s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes up{to{opacity:1;transform:none}}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.reveal.on{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.in,.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true"><img src="/exemplos/cartao-barbearia/img/fundo.webp" alt=""></div>
+
+<main class="card">
+  <div class="cover">
+    <span class="neon"></span>
+    <img src="/exemplos/cartao-barbearia/img/capa.webp" alt="Interior da barbearia com cadeiras de couro e luz neon vermelha">
+    <button class="share-top" type="button" data-share aria-label="Compartilhar este cartão">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>
+    </button>
+  </div>
+
+  <section class="id">
+    <div class="logo in" style="animation-delay:.05s"><div><span>LB</span></div></div>
+    <h1 class="in" style="animation-delay:.15s">La Barba</h1>
+    <div class="in" style="animation-delay:.25s"><span class="tag">Barbearia · Canoas</span></div>
+    <p class="rate in" style="animation-delay:.32s"><b>★★★★★</b> <strong>4,8</strong> · 404 avaliações no Google</p>
+    <p class="bio in" style="animation-delay:.4s">Corte na régua, sem espera. Degradê, barba e navalha com hora marcada, no Centro de Canoas.</p>
+  </section>
+
+  <section class="actions">
+    <a class="cta in wa" style="animation-delay:.5s" href="#" data-msg="Olá! Vi o cartão de visita de exemplo (La Barba) e quero um para a minha empresa.">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.2-.7-2.7-1.1-4.4-3.8-4.6-4-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>
+      Agendar no WhatsApp
+    </a>
+    <div class="grid">
+      <a class="in" style="animation-delay:.58s" href="tel:+5551994578544"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Ligar</a>
+      <a class="in" style="animation-delay:.64s" href="https://www.google.com/maps/search/?api=1&query=La%20Barba%20Barbearia%20R.%20Cel.%20Vicente%2C%20405%20Canoas" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.1 7-12a7 7 0 0 0-14 0c0 5.9 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Mapa</a>
+      <button class="in" style="animation-delay:.7s" type="button" id="vcf"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0M19 3v6M16 6h6"/></svg>Salvar</button>
+      <button class="in" style="animation-delay:.76s" type="button" data-share><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Enviar</button>
+    </div>
+  </section>
+
+  <section class="sec reveal">
+    <h2>Serviços</h2>
+    <ul class="svc" id="svc"></ul>
+  </section>
+
+  <section class="sec reveal">
+    <h2>Cortes</h2>
+    <div class="gal">
+      <figure><img src="/exemplos/cartao-barbearia/img/t-g-fade.webp" alt="Degradê navalhado com risco"><figcaption>Degradê</figcaption></figure>
+      <figure><img src="/exemplos/cartao-barbearia/img/t-g-barba.webp" alt="Barba sendo feita na navalha"><figcaption>Barba na navalha</figcaption></figure>
+      <figure><img src="/exemplos/cartao-barbearia/img/t-g-tesoura.webp" alt="Corte na tesoura"><figcaption>Tesoura</figcaption></figure>
+      <figure><img src="/exemplos/cartao-barbearia/img/t-g-kids.webp" alt="Corte infantil com máquina"><figcaption>Kids</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="sec reveal">
+    <h2>Onde estamos</h2>
+    <div class="where">
+      <div class="map"><img src="/exemplos/cartao-barbearia/img/mapa.webp" alt="Mapa do Centro de Canoas"><span class="pin"></span></div>
+      <div class="t">
+        <b>R. Cel. Vicente, 405</b>
+        <p>Centro · Canoas/RS</p>
+        <div class="hours"><span>Atendimento</span><strong>Com hora marcada</strong></div>
+        <div class="row">
+          <a href="https://www.google.com/maps/search/?api=1&query=La%20Barba%20Barbearia%20R.%20Cel.%20Vicente%2C%20405%20Canoas" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="m3 11 19-9-9 19-2-8-8-2z"/></svg>Rota</a>
+          <a class="wa" href="#" data-msg="Olá! Vi o cartão de visita de exemplo (La Barba) e quero um para a minha empresa."><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Ver horários</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <b>LA BARBA BARBEARIA</b>
+    © 2026 · Canoas/RS<br>Imagens ilustrativas · Prévia — Atlas Digital
+  </footer>
+</main>
+
+<a class="wf wa" href="#" aria-label="Agendar no WhatsApp" data-msg="Olá! Vi o cartão de visita de exemplo (La Barba) e quero um para a minha empresa.">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.2-.7-2.7-1.1-4.4-3.8-4.6-4-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>
+</a>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BarberShop","name":"La Barba Barbearia","address":{"@type":"PostalAddress","streetAddress":"R. Cel. Vicente, 405","addressLocality":"Canoas","addressRegion":"RS","addressCountry":"BR"},"aggregateRating":{"@type":"AggregateRating","ratingValue":"4.8","reviewCount":"404"}}
+</script>
+<script>
+{
+  const PHONE = '5551994578544'; // demonstração: contatos vão para a Atlas Digital
+  const wa = m => `https://wa.me/${PHONE}?text=${encodeURIComponent(m)}`;
+  const setWa = a => { a.href = wa(a.dataset.msg); a.target = '_blank'; a.rel = 'noopener'; };
+
+  const icons = {
+    corte: '<path d="M6 3v18M6 8h5M6 13h4"/><circle cx="17" cy="7" r="3"/><circle cx="17" cy="17" r="3"/><path d="m14.5 8.5-3 7"/>',
+    barba: '<path d="M5 9c0 6 3 11 7 11s7-5 7-11"/><path d="M8 13c1.5 1 6.5 1 8 0"/>',
+    tesoura: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>',
+    kids: '<circle cx="12" cy="8" r="4"/><path d="M6 21v-1a6 6 0 0 1 12 0v1"/>',
+    toalha: '<path d="M4 7h16v4a8 8 0 0 1-16 0z"/><path d="M8 3c0 1 1 1 1 2M12 3c0 1 1 1 1 2M16 3c0 1 1 1 1 2"/>'
+  };
+  const svc = [
+    ['corte', 'Corte & degradê', 'Do social ao fade navalhado'],
+    ['barba', 'Barba', 'Desenho, alinhamento e navalha'],
+    ['tesoura', 'Corte na tesoura', 'Volume, textura e caimento'],
+    ['kids', 'Kids', 'Corte com paciência e estilo'],
+    ['toalha', 'Toalha quente', 'O toque final antes da navalha']
+  ];
+  document.getElementById('svc').innerHTML = svc.map(([i, t, d]) =>
+    `<li><a class="wa" href="#" data-msg="Olá! Vi o cartão de visita de exemplo (La Barba) e quero um para a minha empresa."><i><svg viewBox="0 0 24 24">${icons[i]}</svg></i><span><b>${t}</b><small>${d}</small></span><em>Agendar</em></a></li>`).join('');
+  document.querySelectorAll('a.wa').forEach(setWa);
+
+  const toast = document.getElementById('toast');
+  let tt;
+  const say = m => { toast.textContent = m; toast.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('on'), 2400); };
+
+  document.querySelectorAll('[data-share]').forEach(b => b.addEventListener('click', async () => {
+    const data = { title: 'La Barba Barbearia', text: 'Barbearia no Centro de Canoas. Agende pelo WhatsApp:', url: location.href };
+    try {
+      if (navigator.share) { await navigator.share(data); return; }
+      await navigator.clipboard.writeText(location.href); say('Link do cartão copiado');
+    } catch (e) { if (e && e.name !== 'AbortError') say('Copie o link na barra do navegador'); }
+  }));
+
+  // Salvar contato (.vcf). Dentro do Claude usa o recurso de downloads; num site normal, um link comum.
+  const vcard = ['BEGIN:VCARD', 'VERSION:3.0', 'N:;Atlas Digital;;;', 'FN:Atlas Digital', 'ORG:Atlas Digital',
+    'TEL;TYPE=CELL:+5551994578544', 'URL:https://atlasdigital.ia.br', 'NOTE:Sites e cartões de visita digitais. Contato salvo a partir do cartão de exemplo La Barba.', 'END:VCARD'].join('\r\n');
+  document.getElementById('vcf').addEventListener('click', () => {
+        const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([vcard], { type: 'text/vcard' }));
+    a.download = 'atlas-digital.vcf'; document.body.appendChild(a); a.click(); a.remove();
+    say('Contato pronto para salvar');
+  });
+
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { threshold: .15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+}
+</script>
+</body>
+</html>
