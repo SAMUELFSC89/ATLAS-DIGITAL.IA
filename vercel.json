@@ -30,6 +30,14 @@
       "destination": "/exclusao-de-dados.html"
     },
     {
+      "source": "/exemplos/cartao-barbearia",
+      "destination": "/exemplos/cartao-barbearia/index.html"
+    },
+    {
+      "source": "/exemplos/cartao-barbearia/",
+      "destination": "/exemplos/cartao-barbearia/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
